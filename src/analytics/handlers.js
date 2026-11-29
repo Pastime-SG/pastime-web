@@ -1,3 +1,5 @@
+import { trackMetaPixelPageView } from '../util/metaPixel';
+
 export class LoggingAnalyticsHandler {
   trackPageView(url) {
     console.log('Analytics page view:', url); // eslint-disable-line no-console
@@ -21,6 +23,16 @@ export class GoogleAnalyticsHandler {
           page_path: canonicalPath,
         });
       }, 300);
+    }
+  }
+}
+
+// Meta Pixel, included in util/includeScripts.js (Live only, see util/metaPixel.js). The script
+// sends the first PageView on page load: only in-app navigation is sent here.
+export class MetaPixelHandler {
+  trackPageView(canonicalPath, previousPath) {
+    if (previousPath) {
+      trackMetaPixelPageView();
     }
   }
 }

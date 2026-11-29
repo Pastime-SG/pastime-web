@@ -68,6 +68,10 @@ const defaultDirectives = {
     'plausible.io',
     '*.plausible.io',
 
+    // Meta Pixel
+    'connect.facebook.net',
+    'www.facebook.com',
+
     'fonts.googleapis.com',
 
     'sentry.io',
@@ -112,6 +116,9 @@ const defaultDirectives = {
     '*.google.com',
     'google.com',
 
+    // Meta Pixel
+    'www.facebook.com',
+
     // Youtube (static image)
     '*.ytimg.com',
 
@@ -131,6 +138,8 @@ const defaultDirectives = {
     'js.stripe.com',
     // Plausible analytics
     'plausible.io',
+    // Meta Pixel
+    'connect.facebook.net',
   ],
   styleSrc: [self, unsafeInline, 'fonts.googleapis.com', 'api.mapbox.com'],
 };

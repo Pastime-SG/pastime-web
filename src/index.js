@@ -24,7 +24,12 @@ import './styles/marketplaceDefaults.css';
 // Configs and store setup
 import appSettings from './config/settings';
 import defaultConfig from './config/configDefault';
-import { LoggingAnalyticsHandler, GoogleAnalyticsHandler } from './analytics/handlers';
+import {
+  LoggingAnalyticsHandler,
+  GoogleAnalyticsHandler,
+  MetaPixelHandler,
+} from './analytics/handlers';
+import { getMetaPixelId } from './util/metaPixel';
 import configureStore from './store';
 
 // Utils
@@ -113,6 +118,11 @@ const setupAnalyticsHandlers = googleAnalyticsId => {
     } else {
       handlers.push(new GoogleAnalyticsHandler());
     }
+  }
+
+  // Meta Pixel (Live only, see util/metaPixel.js)
+  if (getMetaPixelId(process.env.REACT_APP_MARKETPLACE_ROOT_URL)) {
+    handlers.push(new MetaPixelHandler());
   }
 
   return handlers;
