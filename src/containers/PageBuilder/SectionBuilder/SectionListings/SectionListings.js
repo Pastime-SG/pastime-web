@@ -11,6 +11,7 @@ import { pickFieldOptions } from '../../PageBuilder.helpers';
 import { ListingCard, IconSpinner, ErrorMessage, NamedLink } from '../../../../components';
 
 import Field, { hasDataInFields } from '../../Field';
+import { exposeCustomAppearanceProps } from '../../Field/Field.helpers';
 
 import SectionContainer from '../SectionContainer';
 import CarouselArrows, { useHorizontalScroll } from '../CarouselArrows/CarouselArrows';
@@ -75,13 +76,10 @@ const isMobileViewport = () => {
  * @param {boolean} isMobileBreakpoint - Whether the viewport is mobile
  * @returns {number} Calculated height in pixels
  */
-// The Console section (anchor link ID) whose heading uses the Pastime style: the section's title
-// as a small label ("Trending") and its description as the heading ("Popular this week")
-const TRENDING_SECTION_ID = 'trending';
-
 /**
- * Heading of the trending section: label and heading from the Console title and description.
- * Without a description, the title is the heading.
+ * Heading of a listings section in the Pastime style: the Console title as a small label (e.g.
+ * "Trending") and the description as the heading (e.g. "Popular this week"). Without a
+ * description, the title is the heading.
  *
  * @param {Object} props
  * @param {Object} props.title Title field
@@ -89,10 +87,11 @@ const TRENDING_SECTION_ID = 'trending';
  * @param {Object} props.callToAction Call to action field
  * @param {Object} props.fieldOptions
  * @param {Object} props.scroll Scroll state of the cards (see useHorizontalScroll)
+ * @param {boolean} [props.isOnImage] The heading is over a background image: it's white
  * @returns {JSX.Element}
  */
-const TrendingHeader = props => {
-  const { title, description, callToAction, fieldOptions, scroll } = props;
+const SectionHeader = props => {
+  const { title, description, callToAction, fieldOptions, scroll, isOnImage } = props;
   const titleText = getPlainText(title);
   const descriptionText = getPlainText(description);
   const label = descriptionText ? titleText : null;
@@ -101,7 +100,11 @@ const TrendingHeader = props => {
     <header className={css.trendingHeader}>
       <div className={css.trendingHeaderText}>
         {label ? <p className={css.trendingLabel}>{label}</p> : null}
-        {heading ? <h2 className={css.trendingHeading}>{heading}</h2> : null}
+        {heading ? (
+          <h2 className={classNames(css.trendingHeading, { [css.headingOnImage]: isOnImage })}>
+            {heading}
+          </h2>
+        ) : null}
         <Field data={callToAction} options={fieldOptions} />
       </div>
       <CarouselArrows
@@ -261,7 +264,6 @@ const SectionListings = props => {
     sectionId,
     className,
     rootClassName,
-    defaultClasses,
     numColumns = 3,
     appearance,
     title,
@@ -302,7 +304,6 @@ const SectionListings = props => {
     setSliderElement(element);
   }, []);
   const scroll = useHorizontalScroll(sliderElement);
-  const isTrending = sectionId === TRENDING_SECTION_ID;
 
   // force mobile styles if we render this section within a modal
   const isMobile = mounted && isMobileViewport();
@@ -363,6 +364,11 @@ const SectionListings = props => {
   const fieldOptions = pickFieldOptions(options);
   const hasHeaderFields = hasDataInFields([title, description, callToAction], fieldOptions);
   const darkMode = appearance?.textColor === 'white';
+  // A background image is shown within the width of the other sections, not the whole page
+  const backgroundImage = exposeCustomAppearanceProps(appearance || {}).backgroundImage;
+  const sectionAppearance = backgroundImage
+    ? { ...appearance, backgroundImage: null, backgroundImageOverlay: null }
+    : appearance;
   const noListingsFound = fetched && listingEntities.length === 0;
 
   const carouselHeight = calculateCarouselHeight(
@@ -374,41 +380,23 @@ const SectionListings = props => {
     noListingsFound
   );
 
-  return (
-    <SectionContainer
-      id={sectionId}
-      className={className}
-      rootClassName={rootClassName}
-      contentClassName={isTrending ? css.trendingSectionContent : null}
-      appearance={appearance}
-      options={fieldOptions}
-    >
-      {hasHeaderFields && isTrending ? (
-        <TrendingHeader
+  const sectionBody = (
+    <>
+      {hasHeaderFields ? (
+        <SectionHeader
           title={title}
           description={description}
           callToAction={callToAction}
           fieldOptions={fieldOptions}
           scroll={scroll}
+          isOnImage={!!backgroundImage}
         />
-      ) : hasHeaderFields ? (
-        <header className={defaultClasses.sectionDetails}>
-          <Field data={title} className={defaultClasses.title} options={fieldOptions} />
-          <Field data={description} className={defaultClasses.description} options={fieldOptions} />
-          <Field data={callToAction} className={defaultClasses.ctaButton} options={fieldOptions} />
-        </header>
       ) : null}
 
-      <div
-        className={classNames(css.carouselContainer, {
-          [css.trendingCarouselContainer]: isTrending,
-        })}
-      >
+      <div className={classNames(css.carouselContainer, css.trendingCarouselContainer)}>
         <div
-          className={classNames(css.carouselArrows, {
+          className={classNames(css.carouselArrows, css.hiddenArrows, {
             [css.notEnoughListings]: numberOfListings <= numColumns,
-            // The trending section has its arrows next to the heading
-            [css.hiddenArrows]: isTrending,
           })}
         >
           <button className={css.carouselArrowPrev} onClick={onSlideLeft} onKeyDown={onKeyDown}>
@@ -455,6 +443,32 @@ const SectionListings = props => {
           )}
         </div>
       </div>
+    </>
+  );
+
+  return (
+    <SectionContainer
+      id={sectionId}
+      className={className}
+      rootClassName={rootClassName}
+      contentClassName={css.trendingSectionContent}
+      appearance={sectionAppearance}
+      options={fieldOptions}
+    >
+      {backgroundImage ? (
+        // The background image within the width of the other sections
+        <div className={css.framedOuter}>
+          <div className={css.framed}>
+            <Field
+              data={{ alt: '', ...appearance, backgroundColor: null }}
+              options={fieldOptions}
+            />
+            <div className={css.framedContent}>{sectionBody}</div>
+          </div>
+        </div>
+      ) : (
+        sectionBody
+      )}
     </SectionContainer>
   );
 };

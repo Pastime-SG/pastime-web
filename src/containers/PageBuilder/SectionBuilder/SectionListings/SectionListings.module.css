@@ -279,3 +279,45 @@
   color: #16231f;
   text-align: left;
 }
+
+/* ================ Background image within the content width ================ */
+
+/* Same width as the content of the other landing page sections */
+.framedOuter {
+  max-width: var(--contentMaxWidthPages);
+  margin: 0 auto;
+  padding: 0 24px;
+
+  @media (--viewportMedium) {
+    padding: 0 32px;
+  }
+}
+
+.framed {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+/* Over the image; the heading and the cards keep their own spacing inside */
+.framedContent {
+  position: relative;
+  padding: 24px 0;
+
+  @media (--viewportMedium) {
+    padding: 32px 0;
+  }
+}
+
+.headingOnImage {
+  color: var(--colorWhite);
+}
+
+/* The box is narrower than the page: the cards start 32px in, like the heading */
+.framedContent .card {
+  transform: translateX(32px);
+
+  @media (min-width: 1200px) {
+    transform: translateX(32px);
+  }
+}
