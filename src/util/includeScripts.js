@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 
 import { useRouteConfiguration } from '../context/routeConfigurationContext';
 import { matchPathname } from '../util/routes';
+import { getMetaPixelId, initMetaPixel } from './metaPixel';
 
 const MAPBOX_SCRIPT_ID = 'mapbox_GL_JS';
 const GOOGLE_MAPS_SCRIPT_ID = 'GoogleMapsApi';
@@ -59,6 +60,7 @@ const canDeferStripeLibrary = (initialPathname, routeConfiguration) => {
 export const IncludeScripts = props => {
   const { marketplaceRootURL: rootURL, maps, analytics, stripe } = props?.config || {};
   const { googleAnalyticsId, plausibleDomains } = analytics;
+  const metaPixelId = getMetaPixelId(rootURL);
 
   const routeConfiguration = useRouteConfiguration();
   // Note: Affects Mapbox only. Google Maps initialization is not yet ready to support asynchronous loading.
@@ -181,6 +183,10 @@ export const IncludeScripts = props => {
       ></script>
     );
   }
+
+  // Meta Pixel (Live only, see util/metaPixel.js). Its script is added in the browser after
+  // window.fbq is set up, like Meta's own snippet does.
+  initMetaPixel(metaPixelId);
 
   const isBrowser = typeof window !== 'undefined';
   const isMapboxLoaded = isBrowser && window.mapboxgl;
