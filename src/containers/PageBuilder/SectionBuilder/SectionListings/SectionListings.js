@@ -446,6 +446,11 @@ const SectionListings = props => {
     </>
   );
 
+  // A section with no listings is hidden until listings are added to it in the Console
+  if (noListingsFound) {
+    return null;
+  }
+
   return (
     <SectionContainer
       id={sectionId}
