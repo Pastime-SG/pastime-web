@@ -8,6 +8,8 @@ import { sendVerificationEmail, hasCurrentUserErrors } from '../../ducks/user.du
 import { logout, authenticationInProgress } from '../../ducks/auth.duck';
 import { manageDisableScrolling } from '../../ducks/ui.duck';
 
+import AnnouncementBar from './AnnouncementBar/AnnouncementBar';
+
 const Topbar = loadable(() => import(/* webpackChunkName: "Topbar" */ './Topbar/Topbar'));
 
 /**
@@ -27,7 +29,10 @@ export const TopbarContainerComponent = props => {
   const { notificationCount = 0, hasGenericError, ...rest } = props;
 
   return (
-    <Topbar notificationCount={notificationCount} showGenericError={hasGenericError} {...rest} />
+    <>
+      <AnnouncementBar />
+      <Topbar notificationCount={notificationCount} showGenericError={hasGenericError} {...rest} />
+    </>
   );
 };
 
@@ -75,10 +80,7 @@ const mapDispatchToProps = dispatch => ({
 // See: https://github.com/ReactTraining/react-router/issues/4671
 const TopbarContainer = compose(
   withRouter,
-  connect(
-    mapStateToProps,
-    mapDispatchToProps
-  )
+  connect(mapStateToProps, mapDispatchToProps)
 )(TopbarContainerComponent);
 
 export default TopbarContainer;

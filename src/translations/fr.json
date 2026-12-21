@@ -1874,5 +1874,8 @@
   "NewsletterSignup.alreadySubscribed": "Cette adresse e-mail est déjà abonnée.",
   "NewsletterSignup.error": "Nous n'avons pas pu vous abonner. Vérifiez vos informations et réessayez.",
   "NewsletterSignup.firstNameRequired": "Saisissez votre prénom.",
-  "NewsletterSignup.invalidEmail": "Saisissez une adresse e-mail valide."
+  "NewsletterSignup.invalidEmail": "Saisissez une adresse e-mail valide.",
+  "AnnouncementBar.label": "Annonces",
+  "AnnouncementBar.previous": "Annonce précédente",
+  "AnnouncementBar.next": "Annonce suivante"
 }
