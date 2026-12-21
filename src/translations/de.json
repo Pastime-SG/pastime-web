@@ -1857,5 +1857,8 @@
   "NewsletterSignup.alreadySubscribed": "Diese E-Mail-Adresse ist bereits angemeldet.",
   "NewsletterSignup.error": "Die Anmeldung hat nicht geklappt. Bitte prüfe deine Angaben und versuche es erneut.",
   "NewsletterSignup.firstNameRequired": "Gib deinen Vornamen ein.",
-  "NewsletterSignup.invalidEmail": "Gib eine gültige E-Mail-Adresse ein."
+  "NewsletterSignup.invalidEmail": "Gib eine gültige E-Mail-Adresse ein.",
+  "AnnouncementBar.label": "Ankündigungen",
+  "AnnouncementBar.previous": "Vorherige Ankündigung",
+  "AnnouncementBar.next": "Nächste Ankündigung"
 }

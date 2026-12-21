@@ -1874,5 +1874,8 @@
   "NewsletterSignup.alreadySubscribed": "Este correo ya está suscrito.",
   "NewsletterSignup.error": "No hemos podido suscribirte. Revisa tus datos e inténtalo de nuevo.",
   "NewsletterSignup.firstNameRequired": "Introduce tu nombre.",
-  "NewsletterSignup.invalidEmail": "Introduce un correo electrónico válido."
+  "NewsletterSignup.invalidEmail": "Introduce un correo electrónico válido.",
+  "AnnouncementBar.label": "Anuncios",
+  "AnnouncementBar.previous": "Anuncio anterior",
+  "AnnouncementBar.next": "Anuncio siguiente"
 }
