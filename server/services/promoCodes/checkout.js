@@ -25,23 +25,37 @@ const PROMO_DISCOUNT = 'line-item/promo-discount';
  * can't be used.
  *
  * @param {Object} params
+ * @param {Object} params.sdk The customer's SDK
  * @param {Object} [params.orderData]
  * @param {string} params.providerId The listing's author
  * @param {string} params.transitionName
  * @param {string} params.processName The transaction's process name or alias
  * @returns {Promise<Object|null>}
  */
-const getBookingPromoCode = ({ orderData, providerId, transitionName, processName }) =>
-  orderData?.promoCode &&
-  BOOKING_REQUEST_TRANSITIONS.includes(transitionName) &&
-  isBookingProcess(processName)
-    ? findPromoCodeForBooking({ code: orderData.promoCode, providerId }).then(promoCode => ({
-        ...promoCode,
-        // The use of the code by this booking: it's stored with the booking, so that it can be
-        // given back if the booking doesn't go ahead (see bookingEvents.js)
-        redemptionId: crypto.randomUUID(),
-      }))
-    : Promise.resolve(null);
+const getBookingPromoCode = async ({ sdk, orderData, providerId, transitionName, processName }) => {
+  if (
+    !orderData?.promoCode ||
+    !BOOKING_REQUEST_TRANSITIONS.includes(transitionName) ||
+    !isBookingProcess(processName)
+  ) {
+    return null;
+  }
+  // The customer: a code can be used once per customer
+  const userResponse = await sdk.currentUser.show({ 'fields.user': ['profile.displayName'] });
+  const customerId = userResponse?.data?.data?.id?.uuid || null;
+  const promoCode = await findPromoCodeForBooking({
+    code: orderData.promoCode,
+    providerId,
+    customerId,
+  });
+  return {
+    ...promoCode,
+    customerId,
+    // The use of the code by this booking: it's stored with the booking, so that it can be
+    // given back if the booking doesn't go ahead (see bookingEvents.js)
+    redemptionId: crypto.randomUUID(),
+  };
+};
 
 const getDiscountLineItem = lineItems => (lineItems || []).find(i => i.code === PROMO_DISCOUNT);
 
@@ -93,6 +107,7 @@ const withPromoCodeUse = async ({ promoCode, lineItems, isSpeculative, details }
     redemptionId,
     details: {
       ...details,
+      customerId: promoCode.customerId || null,
       discount: Math.abs(discountItem.unitPrice.amount),
       currency: discountItem.unitPrice.currency,
     },

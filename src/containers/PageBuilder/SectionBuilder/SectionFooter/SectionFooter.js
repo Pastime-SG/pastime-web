@@ -9,6 +9,7 @@ import Field from '../../Field';
 import BlockBuilder from '../../BlockBuilder';
 
 import SectionContainer from '../SectionContainer';
+import NewsletterSignup from './NewsletterSignup/NewsletterSignup';
 import css from './SectionFooter.module.css';
 
 // The number of columns (numberOfColumns) affects styling
@@ -116,6 +117,7 @@ const SectionFooter = props => {
       options={fieldOptions}
     >
       <div className={css.footer}>
+        <NewsletterSignup />
         <div className={classNames(css.content, getContentCss(numberOfColumns))}>
           <div>
             <LinkedLogo

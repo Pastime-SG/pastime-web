@@ -10,18 +10,11 @@
  * Its domains are allowed in server/csp.js.
  */
 
+import { isLiveSite } from './liveSite';
+
 const META_PIXEL_SCRIPT_URL = 'https://connect.facebook.net/en_US/fbevents.js';
 
 const LIVE_PIXEL_ID = '1136558619015982';
-const LIVE_HOSTNAMES = ['pastime.sg', 'www.pastime.sg'];
-
-const getHostname = url => {
-  try {
-    return new URL(url).hostname;
-  } catch (e) {
-    return null;
-  }
-};
 
 /**
  * The Meta Pixel id to use, or null if the pixel isn't used on this site.
@@ -34,7 +27,7 @@ export const getMetaPixelId = marketplaceRootURL => {
   if (fromEnv) {
     return fromEnv;
   }
-  return LIVE_HOSTNAMES.includes(getHostname(marketplaceRootURL)) ? LIVE_PIXEL_ID : null;
+  return isLiveSite(marketplaceRootURL) ? LIVE_PIXEL_ID : null;
 };
 
 /**

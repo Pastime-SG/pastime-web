@@ -317,6 +317,10 @@ const SectionListings = props => {
     // we use resizeObserver to accomodate for an edge case when this section is rendered within a modal
     if (containerRef.current) {
       const resizeObserver = new ResizeObserver(entries => {
+        // The section is hidden when it has no listings: the container isn't there anymore
+        if (!containerRef.current) {
+          return;
+        }
         const carouselWidth = entries[0].contentRect.width;
         containerRef.current.style.setProperty('--carouselWidth', `${carouselWidth}px`);
         setCarouselWidthConstant(carouselWidth);

@@ -13,14 +13,20 @@ const mockDocRef = id => ({
   // Subcollections are stored with their path as the id
   collection: name => {
     const prefix = `${id}/${name}/`;
+    const filters = [];
     const query = {
       doc: subId => mockDocRef(`${prefix}${subId}`),
+      where: (field, op, value) => {
+        filters.push([field, value]);
+        return query;
+      },
       orderBy: () => query,
       limit: () => query,
       get: () =>
         Promise.resolve({
           docs: [...mockStore.entries()]
             .filter(([key]) => key.startsWith(prefix))
+            .filter(([, data]) => filters.every(([field, value]) => data[field] === value))
             .reverse()
             .map(([key, data]) => ({ id: key.slice(prefix.length), data: () => data })),
         }),
@@ -246,6 +252,35 @@ describe('promo codes', () => {
       expect(mockStore.get(created.id).usesCount).toBe(0);
       await reserve(R3);
       expect(mockStore.get(created.id).usesCount).toBe(1);
+    });
+  });
+
+  describe('once per customer', () => {
+    it('lets each customer use a code once, again after a cancelled booking', async () => {
+      const { cancelPromoCodeUse, confirmPromoCodeUse } = require('./index');
+      const created = await createMerchantPromoCode('provider-1', percentageCode);
+      const reserve = (redemptionId, customerId) =>
+        reservePromoCodeUse({ promoCodeId: created.id, redemptionId, details: { customerId } });
+
+      await reserve(R1, 'customer-1');
+      await confirmPromoCodeUse(created.id, R1, 'tx-1');
+      await expect(reserve(R2, 'customer-1')).rejects.toThrow('promo-code-already-used');
+      await expect(
+        findPromoCodeForBooking({
+          code: 'SUMMER10',
+          providerId: 'provider-1',
+          customerId: 'customer-1',
+        })
+      ).rejects.toThrow('promo-code-already-used');
+
+      // Another customer can use it
+      await reserve(R2, 'customer-2');
+      expect(mockStore.get(created.id).usesCount).toBe(2);
+
+      // Once the booking is cancelled, the customer can use the code again
+      await cancelPromoCodeUse(created.id, R1, 'tx-1', 'state/declined');
+      await reserve(R3, 'customer-1');
+      expect(mockStore.get(created.id).usesCount).toBe(2);
     });
   });
 

@@ -1847,5 +1847,15 @@
   "TransactionPage.Cancellation.cancelRequestDescriptionFree": "Du kannst diese Buchungsanfrage kostenlos stornieren, bis sie angenommen wird. Es wurde nichts bezahlt.",
   "TransactionPage.Cancellation.cancelRequestModalDescriptionFree": "{otherUserDisplayName} kann sie dann nicht mehr annehmen.",
   "TransactionPage.Cancellation.requestCancelledCustomerFree": "Du hast diese Buchungsanfrage storniert.",
-  "FeatureUnavailable.message": "Diese Funktion ist in dieser Umgebung nicht verfügbar"
+  "FeatureUnavailable.message": "Diese Funktion ist in dieser Umgebung nicht verfügbar",
+  "PromoCodeField.error.alreadyUsed": "Du hast diesen Code bereits verwendet.",
+  "NewsletterSignup.title": "Abonnieren und 10 % sparen",
+  "NewsletterSignup.firstNameLabel": "Vorname",
+  "NewsletterSignup.emailLabel": "E-Mail-Adresse",
+  "NewsletterSignup.submit": "Abonnieren",
+  "NewsletterSignup.success": "Danke fürs Abonnieren! Schau in dein Postfach.",
+  "NewsletterSignup.alreadySubscribed": "Diese E-Mail-Adresse ist bereits angemeldet.",
+  "NewsletterSignup.error": "Die Anmeldung hat nicht geklappt. Bitte prüfe deine Angaben und versuche es erneut.",
+  "NewsletterSignup.firstNameRequired": "Gib deinen Vornamen ein.",
+  "NewsletterSignup.invalidEmail": "Gib eine gültige E-Mail-Adresse ein."
 }

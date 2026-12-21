@@ -140,6 +140,8 @@ const defaultDirectives = {
     'plausible.io',
     // Meta Pixel
     'connect.facebook.net',
+    // Mailchimp newsletter signup (JSONP) in the footer
+    'pastime.us17.list-manage.com',
   ],
   styleSrc: [self, unsafeInline, 'fonts.googleapis.com', 'api.mapbox.com'],
 };

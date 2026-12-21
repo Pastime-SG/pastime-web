@@ -1864,5 +1864,15 @@
   "TransactionPage.Cancellation.cancelRequestDescriptionFree": "Puedes cancelar esta solicitud de reserva gratis hasta que sea aceptada. No se ha cobrado nada.",
   "TransactionPage.Cancellation.cancelRequestModalDescriptionFree": "{otherUserDisplayName} ya no podrá aceptarla.",
   "TransactionPage.Cancellation.requestCancelledCustomerFree": "Has cancelado esta solicitud de reserva.",
-  "FeatureUnavailable.message": "Esta función no está disponible en este entorno"
+  "FeatureUnavailable.message": "Esta función no está disponible en este entorno",
+  "PromoCodeField.error.alreadyUsed": "Ya has usado este código.",
+  "NewsletterSignup.title": "Suscríbete y obtén un 10 % de descuento",
+  "NewsletterSignup.firstNameLabel": "Nombre",
+  "NewsletterSignup.emailLabel": "Correo electrónico",
+  "NewsletterSignup.submit": "Suscribirse",
+  "NewsletterSignup.success": "¡Gracias por suscribirte! Revisa tu bandeja de entrada.",
+  "NewsletterSignup.alreadySubscribed": "Este correo ya está suscrito.",
+  "NewsletterSignup.error": "No hemos podido suscribirte. Revisa tus datos e inténtalo de nuevo.",
+  "NewsletterSignup.firstNameRequired": "Introduce tu nombre.",
+  "NewsletterSignup.invalidEmail": "Introduce un correo electrónico válido."
 }

@@ -101,7 +101,13 @@ module.exports = (req, res) => {
       // The promo code entered at checkout (if any): the provider's own code or an admin's
       // The process the booking is made with (Sharetribe uses this alias)
       const processName = bodyParams.processAlias;
-      promoCode = await getBookingPromoCode({ orderData, providerId, transitionName, processName });
+      promoCode = await getBookingPromoCode({
+        sdk,
+        orderData,
+        providerId,
+        transitionName,
+        processName,
+      });
       // The customer's loyalty credits, if they chose to use them
       loyalty = await getBookingLoyalty({ sdk, orderData, transitionName, processName });
 

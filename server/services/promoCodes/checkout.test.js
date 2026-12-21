@@ -46,11 +46,25 @@ describe('promo codes at checkout', () => {
       processName: 'default-purchase/release-1',
     });
     expect(mockPromoCodes.findPromoCodeForBooking).not.toHaveBeenCalled();
-    await getBookingPromoCode({ orderData, providerId: 'p', transitionName: request, processName });
+    const sdk = {
+      currentUser: {
+        show: jest.fn().mockResolvedValue({ data: { data: { id: { uuid: 'c1' } } } }),
+      },
+    };
+    const applied = await getBookingPromoCode({
+      sdk,
+      orderData,
+      providerId: 'p',
+      transitionName: request,
+      processName,
+    });
+    // The customer is checked: a code can be used once per customer
     expect(mockPromoCodes.findPromoCodeForBooking).toHaveBeenCalledWith({
       code: 'summer10',
       providerId: 'p',
+      customerId: 'c1',
     });
+    expect(applied.customerId).toBe('c1');
   });
 
   it('stores a copy of the applied code with the discount', () => {

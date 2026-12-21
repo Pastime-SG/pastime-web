@@ -183,12 +183,17 @@ export const DesktopReviews = props => {
   );
 };
 
+// Public user fields that aren't shown on the profile page: a provider's GST registration is
+// public only so that the app's server can use it for the commission (see server/services/commission)
+const HIDDEN_PROFILE_FIELDS = ['gstRegistered'];
+
 export const CustomUserFields = props => {
   const { publicData, metadata, userFieldConfig, intl } = props;
 
   const shouldPickUserField = fieldConfig =>
     ['public', 'metadata'].includes(fieldConfig?.scope) &&
-    fieldConfig?.showConfig?.displayInProfile !== false;
+    fieldConfig?.showConfig?.displayInProfile !== false &&
+    !HIDDEN_PROFILE_FIELDS.includes(fieldConfig?.key);
   const propsForCustomFields =
     pickCustomFieldProps(
       { publicData, metadata },
@@ -208,7 +213,9 @@ export const CustomUserFields = props => {
     const metadataValue = getFieldValue(metadata, key);
     const value = publicDataValue !== null ? publicDataValue : metadataValue;
 
-    if (displayInProfile && isTargetUserType && value !== null) {
+    const isHidden = HIDDEN_PROFILE_FIELDS.includes(key);
+
+    if (displayInProfile && isTargetUserType && value !== null && !isHidden) {
       const detailValue = getDetailCustomFieldValue(
         enumOptions,
         value,
