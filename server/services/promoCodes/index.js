@@ -446,7 +446,8 @@ const syncRef = db => db.collection(SYNC_DOC[0]).doc(SYNC_DOC[1]);
 
 /**
  * A 400 error like the SDK's (see handleError), so that checkout can explain it: the code is in
- * data.errors[0].code ('promo-code-invalid', 'promo-code-expired' or 'promo-code-used-up').
+ * data.errors[0].code ('promo-code-invalid', 'promo-code-expired', 'promo-code-used-up' or
+ * 'promo-code-already-used').
  *
  * @param {string} code
  * @returns {Error}
@@ -458,6 +459,16 @@ const checkoutError = code => {
   error.data = { errors: [{ status: 400, code }] };
   return error;
 };
+
+// A use of a code by a customer counts while its booking goes ahead (not once cancelled)
+const COUNTED_USE_STATUSES = ['reserved', 'used', 'completed'];
+
+// The customer's uses of the code (each customer can use a code once)
+const customerUsesQuery = (codeRef, customerId) =>
+  codeRef.collection(REDEMPTIONS).where('customerId', '==', customerId);
+
+const hasCountedUse = snapshot =>
+  snapshot.docs.some(d => COUNTED_USE_STATUSES.includes(d.data().status));
 
 // Why the code can't be used now, or null
 const getUnusableReason = (data, now) => {
@@ -482,10 +493,11 @@ const getUnusableReason = (data, now) => {
  * @param {Object} params
  * @param {string} params.code As entered
  * @param {string} params.providerId The listing's author
+ * @param {string} [params.customerId] The customer: a code can be used once per customer
  * @param {Date} [params.now]
  * @returns {Promise<Object>} { id, code, createdBy, discountType, percentage, amount, currency }
  */
-const findPromoCodeForBooking = async ({ code, providerId, now = new Date() }) => {
+const findPromoCodeForBooking = async ({ code, providerId, customerId, now = new Date() }) => {
   const normalized = normalizeCode(code);
   if (!CODE_PATTERN.test(normalized)) {
     throw checkoutError('promo-code-invalid');
@@ -503,6 +515,12 @@ const findPromoCodeForBooking = async ({ code, providerId, now = new Date() }) =
   const reason = getUnusableReason(data, now);
   if (reason) {
     throw checkoutError(reason);
+  }
+  if (
+    customerId &&
+    hasCountedUse(await customerUsesQuery(promoCodeRef(db, doc.id), customerId).get())
+  ) {
+    throw checkoutError('promo-code-already-used');
   }
   const { createdBy, discountType, percentage, amount, currency } = data;
   return { id: doc.id, code: data.code, createdBy, discountType, percentage, amount, currency };
@@ -535,7 +553,8 @@ const getPromoCodeDiscount = (promoCode, orderTotal) => {
  * @param {Object} params
  * @param {string} params.promoCodeId
  * @param {string} params.redemptionId Unique id for this use
- * @param {Object} params.details Stored with the use (customerId, providerId, listingId, discount, currency)
+ * @param {Object} params.details Stored with the use (customerId, providerId, listingId, discount,
+ *   currency). A customer can have one counted use of a code.
  * @param {Date} [params.now]
  */
 const reservePromoCodeUse = ({ promoCodeId, redemptionId, details, now = new Date() }) => {
@@ -547,6 +566,11 @@ const reservePromoCodeUse = ({ promoCodeId, redemptionId, details, now = new Dat
     const reason = getUnusableReason(doc.exists ? doc.data() : null, now);
     if (reason) {
       throw checkoutError(reason);
+    }
+    // Checked again here, so that two bookings at the same time can't both use it
+    const { customerId } = details || {};
+    if (customerId && hasCountedUse(await t.get(customerUsesQuery(codeRef, customerId)))) {
+      throw checkoutError('promo-code-already-used');
     }
     t.update(codeRef, { usesCount: FieldValue.increment(1) });
     t.set(redemptionRef, {

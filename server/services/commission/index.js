@@ -18,9 +18,12 @@ const { Money } = types;
  * percentage for that provider's listings. Only operators can set user metadata (Console or
  * Integration API), so users can't change it themselves.
  *
- * Listing prices include GST (what customers see and pay). The provider commission is taken from
- * the amount before GST: e.g. a $50 listing is $45.87 before 9% GST, and a 10% commission is
- * $4.59, so the provider is paid $45.41.
+ * Listing prices include GST (what customers see and pay). For a GST-registered provider, the
+ * provider commission is taken from the amount before GST: e.g. a $50 listing is $45.87 before 9%
+ * GST, and a 10% commission is $4.59, so the provider is paid $45.41. A provider who isn't
+ * GST-registered (they answered no at sign-up: profile.publicData.gstRegistered is 'no') charges
+ * no GST, so the commission is taken from the price itself: 10% of $50 is $5. Providers who
+ * haven't answered are treated as GST-registered.
  *
  * Promo codes (see server/services/promoCodes) add a discount line item:
  *  - A merchant's code lowers the price for the customer and the provider's payout. The commission
@@ -117,6 +120,15 @@ const discountLineItem = (amount, currency, isMerchantDiscount) => ({
 });
 
 const isCommission = item => [PROVIDER_COMMISSION, CUSTOMER_COMMISSION].includes(item.code);
+/**
+ * Whether the provider's prices include GST: only false when they answered no at sign-up.
+ *
+ * @param {Object} [provider] User entity
+ * @returns {boolean}
+ */
+const isGstRegisteredProvider = provider =>
+  provider?.attributes?.profile?.publicData?.gstRegistered !== 'no';
+
 const isOrderItem = item =>
   !isCommission(item) &&
   item.includeFor.includes('customer') &&
@@ -132,9 +144,10 @@ const isOrderItem = item =>
  * @param {Object} [commission] The provider commission used (percentage, minimum_amount)
  * @param {number} [maxAmount] The most the commission can be (e.g. the order total net of a
  * merchant's discount, so the provider's payout isn't negative)
+ * @param {boolean} [gstRegistered] False: the price has no GST, the commission is taken from it
  * @returns {Object} Line item
  */
-const getCommissionBeforeGst = (item, commission, maxAmount) => {
+const getCommissionBeforeGst = (item, commission, maxAmount, gstRegistered = true) => {
   const { currency } = item.unitPrice;
   const fixedCommission = amount => ({
     code: PROVIDER_COMMISSION,
@@ -150,7 +163,7 @@ const getCommissionBeforeGst = (item, commission, maxAmount) => {
       ? { ...item, unitPrice: new Money(maximum, currency) }
       : item;
   }
-  const base = getAmountBeforeGst(item.unitPrice.amount);
+  const base = gstRegistered ? getAmountBeforeGst(item.unitPrice.amount) : item.unitPrice.amount;
   const commissionFromPercentage = (base * Math.abs(item.percentage)) / 100;
   const upTo = maximum != null ? maximum : item.unitPrice.amount;
   const minimum = Math.min(commission?.minimum_amount || 0, upTo);
@@ -197,7 +210,7 @@ const getTransactionLineItems = ({
   const maxCommission = isMerchantDiscount ? orderTotal.amount - discount : undefined;
   const withCommission = lineItems.map(item =>
     item.code === PROVIDER_COMMISSION
-      ? getCommissionBeforeGst(item, commission, maxCommission)
+      ? getCommissionBeforeGst(item, commission, maxCommission, isGstRegisteredProvider(provider))
       : item
   );
   const currency = orderTotal.currency;

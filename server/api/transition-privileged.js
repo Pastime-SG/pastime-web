@@ -188,7 +188,13 @@ module.exports = (req, res) => {
 
       // The promo code entered at checkout (if any), for booking requests after an inquiry
       const { processName } = transaction.attributes;
-      promoCode = await getBookingPromoCode({ orderData, providerId, transitionName, processName });
+      promoCode = await getBookingPromoCode({
+        sdk,
+        orderData,
+        providerId,
+        transitionName,
+        processName,
+      });
       // The customer's loyalty credits, if they chose to use them
       loyalty = await getBookingLoyalty({ sdk, orderData, transitionName, processName });
 

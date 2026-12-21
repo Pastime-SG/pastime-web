@@ -162,13 +162,14 @@ const PROMO_CODE_ERROR_CODES = [
   'promo-code-invalid',
   'promo-code-expired',
   'promo-code-used-up',
+  'promo-code-already-used',
   'feature-unavailable',
 ];
 
 /**
  * The promo code error of a booking request (from the local API's initiate-privileged or
  * transition-privileged, see server/services/promoCodes): 'promo-code-invalid',
- * 'promo-code-expired' or 'promo-code-used-up'. Null for other errors.
+ * 'promo-code-expired', 'promo-code-used-up' or 'promo-code-already-used'. Null for other errors.
  *
  * @param {Object} error
  * @returns {string|null}

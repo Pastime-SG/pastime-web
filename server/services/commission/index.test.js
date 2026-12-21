@@ -108,6 +108,22 @@ describe('commission before GST', () => {
     ).toBe(-917);
   });
 
+  it("takes the commission from the price itself when the provider isn't GST-registered", () => {
+    const notRegistered = {
+      ...providerWith({}),
+      attributes: { profile: { metadata: {}, publicData: { gstRegistered: 'no' } } },
+    };
+    // 10% of $50 is $5
+    expect(commissionOf(lineItemsWith({ percentage: 10 }, notRegistered))).toBe(-500);
+    // A provider who answered yes, or hasn't answered, has GST in their prices
+    const registered = {
+      ...notRegistered,
+      attributes: { profile: { metadata: {}, publicData: { gstRegistered: 'yes' } } },
+    };
+    expect(commissionOf(lineItemsWith({ percentage: 10 }, registered))).toBe(-459);
+    expect(commissionOf(lineItemsWith({ percentage: 10 }, providerWith({})))).toBe(-459);
+  });
+
   it('uses the minimum commission when it is more', () => {
     // 1% of $45.87 is $0.46: the $0.47 minimum applies (1% of $50 would be $0.50)
     expect(commissionOf(lineItemsWith({ percentage: 1, minimum_amount: 47 }))).toBe(-47);
