@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import classNames from 'classnames';
 
+import { useConfiguration } from '../../../../../context/configurationContext';
 import { FormattedMessage, useIntl } from '../../../../../util/reactIntl';
+import { isLiveSite } from '../../../../../util/liveSite';
 
 import { PrimaryButton } from '../../../../../components';
 
@@ -11,6 +13,7 @@ import css from './NewsletterSignup.module.css';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const RESULT_MESSAGE_IDS = {
+  unavailable: 'FeatureUnavailable.message',
   success: 'NewsletterSignup.success',
   'already-subscribed': 'NewsletterSignup.alreadySubscribed',
   error: 'NewsletterSignup.error',
@@ -18,6 +21,8 @@ const RESULT_MESSAGE_IDS = {
 
 /**
  * Newsletter signup in the footer: first name and email, sent to Pastime's Mailchimp audience.
+ * Only the Live site sends signups: elsewhere (dev, local) the form is shown, but submitting it
+ * says the feature isn't available, so that test data stays out of the client's audience.
  *
  * @component
  * @param {Object} props
@@ -27,6 +32,8 @@ const RESULT_MESSAGE_IDS = {
 const NewsletterSignup = props => {
   const { className } = props;
   const intl = useIntl();
+  const config = useConfiguration();
+  const isLive = isLiveSite(config.marketplaceRootURL);
   const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
   const [validationError, setValidationError] = useState(null);
@@ -49,6 +56,10 @@ const NewsletterSignup = props => {
       return;
     }
     setValidationError(null);
+    if (!isLive) {
+      setResult('unavailable');
+      return;
+    }
     setResult(null);
     setInProgress(true);
     subscribeToNewsletter({ email: trimmedEmail, firstName: trimmedName }).then(r => {
@@ -62,7 +73,7 @@ const NewsletterSignup = props => {
   };
 
   const messageId = validationError || (result ? RESULT_MESSAGE_IDS[result] : null);
-  const isError = !!validationError || result === 'error';
+  const isError = !!validationError || result === 'error' || result === 'unavailable';
 
   return (
     <div className={classNames(css.root, className)}>
