@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 
 import { useRouteConfiguration } from '../context/routeConfigurationContext';
 import { matchPathname } from '../util/routes';
+import { getMailchimpSiteScriptUrl } from './mailchimpSite';
 import { getMetaPixelId, initMetaPixel } from './metaPixel';
 
 const MAPBOX_SCRIPT_ID = 'mapbox_GL_JS';
@@ -61,6 +62,7 @@ export const IncludeScripts = props => {
   const { marketplaceRootURL: rootURL, maps, analytics, stripe } = props?.config || {};
   const { googleAnalyticsId, plausibleDomains } = analytics;
   const metaPixelId = getMetaPixelId(rootURL);
+  const mailchimpSiteScriptUrl = getMailchimpSiteScriptUrl(rootURL);
 
   const routeConfiguration = useRouteConfiguration();
   // Note: Affects Mapbox only. Google Maps initialization is not yet ready to support asynchronous loading.
@@ -181,6 +183,13 @@ export const IncludeScripts = props => {
         data-domain={plausibleDomains}
         crossOrigin="anonymous"
       ></script>
+    );
+  }
+
+  if (mailchimpSiteScriptUrl) {
+    // Mailchimp connected site (Live only, see util/mailchimpSite.js)
+    analyticsLibraries.push(
+      <script id="mcjs" key="mcjs" async src={mailchimpSiteScriptUrl}></script>
     );
   }
 

@@ -72,6 +72,11 @@ const defaultDirectives = {
     'connect.facebook.net',
     'www.facebook.com',
 
+    // Mailchimp connected site
+    'chimpstatic.com',
+    '*.mailchimp.com',
+    '*.list-manage.com',
+
     'fonts.googleapis.com',
 
     'sentry.io',
@@ -86,6 +91,8 @@ const defaultDirectives = {
     '*.youtube-nocookie.com',
     'https://bid.g.doubleclick.net',
     'https://td.doubleclick.net',
+    // Mailchimp connected site
+    '*.list-manage.com',
   ],
   imgSrc: [
     self,
@@ -119,6 +126,11 @@ const defaultDirectives = {
     // Meta Pixel
     'www.facebook.com',
 
+    // Mailchimp connected site
+    '*.mailchimp.com',
+    '*.list-manage.com',
+    'mcusercontent.com',
+
     // Youtube (static image)
     '*.ytimg.com',
 
@@ -142,8 +154,12 @@ const defaultDirectives = {
     'connect.facebook.net',
     // Mailchimp newsletter signup (JSONP) in the footer
     'pastime.us17.list-manage.com',
+    // Mailchimp connected site
+    'chimpstatic.com',
+    '*.mailchimp.com',
+    '*.list-manage.com',
   ],
-  styleSrc: [self, unsafeInline, 'fonts.googleapis.com', 'api.mapbox.com'],
+  styleSrc: [self, unsafeInline, 'fonts.googleapis.com', 'api.mapbox.com', '*.mailchimp.com'],
 };
 
 /**
